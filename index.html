@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06231f">
+<title>دار ماني v13</title>
+<style>
+:root{--bg:#06231f;--card:rgba(13,60,52,.72);--gold:#f2c14e;--coral:#ff7a59;--text:#fff8e7;--muted:#a9cfc3;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:radial-gradient(circle at 50% 0,#12574a,var(--bg) 65%) fixed var(--bg);
+color:var(--text);line-height:1.7;min-height:100vh;padding:max(16px,env(safe-area-inset-top)) 16px 30px;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+nav,main{position:relative;z-index:1}
+nav{display:flex;justify-content:center;gap:8px}
+nav button{font:inherit;background:none;color:var(--muted);border:0;border-bottom:2px solid transparent;padding:4px 10px;cursor:pointer}
+nav button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+main{max-width:460px;margin:26px auto 0}
+h1{text-align:center;font-size:clamp(3rem,15vw,5rem);line-height:1.35;font-weight:900;
+background:linear-gradient(100deg,#b57f16 20%,#fff3b0 40%,var(--gold) 55%,#b57f16 80%) 0 0/250% 100%;
+-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.ver{text-align:center;color:var(--coral);font-weight:800;margin-bottom:18px}
+.card{position:relative;background:var(--card);border:1px solid rgba(242,193,78,.45);border-radius:28px 6px;padding:24px;margin-bottom:18px;
+box-shadow:0 22px 50px rgba(0,0,0,.4),inset 0 0 40px rgba(242,193,78,.07);transition:transform .15s;animation:in .5s both}
+@keyframes in{from{opacity:0;transform:scale(.94)}}
+h2{font-size:1.2rem;color:var(--gold)}
+h3{margin-top:12px;color:var(--coral);font-size:1rem}
+p,ol{color:var(--muted)}
+ol{padding-inline-start:22px}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input{width:100%;font:inherit;direction:ltr;padding:12px;border-radius:12px;border:2px solid #2a7565;background:#041a17;color:var(--text)}
+input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 4px rgba(242,193,78,.25)}
+.btn{display:block;width:100%;font:inherit;font-weight:800;text-align:center;text-decoration:none;cursor:pointer;margin-top:12px;
+padding:13px;border-radius:14px;border:1px solid rgba(242,193,78,.5);background:transparent;color:var(--text)}
+.main{background:linear-gradient(180deg,#ffd873,#e4a52c);color:#2b1c00;border:0;animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 30px rgba(242,193,78,.65)}}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;margin-top:10px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.msg{min-height:1.7em;text-align:center;color:var(--gold);font-weight:700;margin-top:8px}
+.who{text-align:center;overflow-wrap:anywhere;margin-bottom:14px}
+.note{font-size:.85rem;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<nav aria-label="Language"><button data-lang="ar">عربي</button><button data-lang="en">English</button><button data-lang="fr">Français</button></nav>
+<main>
+  <h1 data-i18n="name"></h1>
+  <p class="ver">v13</p>
+  <section id="login" class="card">
+    <form id="form">
+      <label for="email" data-i18n="email"></label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="pass" data-i18n="pass"></label>
+      <input id="pass" type="password" autocomplete="current-password" minlength="6" required>
+      <button class="btn main" data-i18n="enter"></button>
+      <p class="msg" id="err" role="status"></p>
+      <button class="link" type="button" id="forgot" data-i18n="forgot"></button>
+    </form>
+    <p class="note" data-i18n="note"></p>
+  </section>
+  <section id="home" hidden>
+    <p class="who" id="who"></p>
+    <div class="card">
+      <p data-i18n="intro"></p>
+      <a class="btn main" id="play" target="_blank" rel="noopener noreferrer" data-i18n="play"></a>
+      <button class="btn" type="button" id="copy" data-i18n="copy"></button>
+      <p class="msg" id="msg" role="status"></p>
+      <button class="btn" type="button" id="back" data-i18n="back"></button>
+    </div>
+    <div class="card">
+      <h2 data-i18n="pwa"></h2>
+      <h3>Android (Chrome)</h3><ol><li data-i18n="a1"></li><li data-i18n="a2"></li><li data-i18n="a3"></li></ol>
+      <h3>iPhone (Safari)</h3><ol><li data-i18n="i1"></li><li data-i18n="i2"></li><li data-i18n="i3"></li></ol>
+    </div>
+  </section>
+</main>
+<script>
+const T={
+ar:{name:"دار ماني",email:"البريد الإلكتروني",pass:"كلمة المرور (6 أحرف على الأقل)",enter:"دخول أو إنشاء حساب",skip:"تخطي",forgot:"نسيت كلمة المرور؟",
+note:"الحساب محفوظ على هذا الجهاز والمتصفح فقط. لا تستعمل كلمة مرور بريدك الحقيقية.",
+wrong:"كلمة المرور غير صحيحة",again:"اضغط مرة ثانية لحذف هذا الحساب من الجهاز",gone:"حُذف الحساب، أنشئه من جديد",nosave:"تعذّر الحفظ في هذا المتصفح، استعمل «تخطي»",
+hello:"أهلاً ",guest:"ضيف",intro:"طاولتك جاهزة، ابدأ اللعب الآن.",play:"تشغيل / تنزيل اللعبة على الهاتف",copy:"نسخ الرابط",copied:"تم نسخ الرابط ✓",back:"تغيير اللاعب",
+pwa:"كيف تثبتها كتطبيق (PWA)",a1:"افتح اللعبة ثم القائمة ⋮",a2:"اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»",a3:"اضغط «تثبيت»",i1:"افتح اللعبة ثم زر المشاركة",i2:"اختر «إضافة إلى الشاشة الرئيسية»",i3:"اضغط «إضافة»"},
+en:{name:"Dar Mani",email:"Email",pass:"Password (at least 6 characters)",enter:"Sign in or create account",skip:"Skip",forgot:"Forgot password?",
+note:"The account is saved on this device and browser only. Don’t use your real email password.",
+wrong:"Wrong password",again:"Press again to delete this account from the device",gone:"Account deleted, create it again",nosave:"This browser can’t save it. Use “Skip”.",
+hello:"Welcome ",guest:"Guest",intro:"Your table is ready. Start playing.",play:"Play / download the game on your phone",copy:"Copy link",copied:"Link copied ✓",back:"Change player",
+pwa:"How to install it as an app (PWA)",a1:"Open the game, then the ⋮ menu",a2:"Choose “Add to Home screen” or “Install app”",a3:"Tap “Install”",i1:"Open the game, then tap Share",i2:"Choose “Add to Home Screen”",i3:"Tap “Add”"},
+fr:{name:"Dar Mani",email:"Adresse e-mail",pass:"Mot de passe (6 caractères minimum)",enter:"Se connecter ou créer un compte",skip:"Passer",forgot:"Mot de passe oublié ?",
+note:"Le compte est enregistré sur cet appareil et ce navigateur uniquement. N’utilisez pas le mot de passe de votre e-mail.",
+wrong:"Mot de passe incorrect",again:"Appuyez encore pour supprimer ce compte de l’appareil",gone:"Compte supprimé, recréez-le",nosave:"Ce navigateur ne peut pas l’enregistrer. Utilisez « Passer ».",
+hello:"Bienvenue ",guest:"Invité",intro:"Votre table est prête. Commencez à jouer.",play:"Jouer / télécharger le jeu sur le téléphone",copy:"Copier le lien",copied:"Lien copié ✓",back:"Changer de joueur",
+pwa:"Comment l’installer comme application (PWA)",a1:"Ouvrez le jeu, puis le menu ⋮",a2:"Choisissez « Ajouter à l’écran d’accueil » ou « Installer l’application »",a3:"Touchez « Installer »",i1:"Ouvrez le jeu, puis touchez Partager",i2:"Choisissez « Sur l’écran d’accueil »",i3:"Touchez « Ajouter »"}};
+const $=id=>document.getElementById(id);
+const URL_GAME="https://moussaoui28must-lgtm.github.io/-v13/";
+const X={
+ar:{enter:"دخول",note:"الحساب محفوظ على هذا الجهاز فقط. لا تستعمل كلمة مرور بريدك الحقيقية.",wrong:"كلمة المرور غير صحيحة",nosave:"تعذّر الحفظ في هذا المتصفح",again:"اضغط مرة ثانية لحذف الحساب المحفوظ",gone:"حُذف الحساب، اكتب كلمة مرور جديدة"},
+en:{enter:"Sign in",note:"The account is saved on this device only. Don’t use your real email password.",wrong:"Wrong password",nosave:"This browser couldn’t save it",again:"Press again to delete the saved account",gone:"Account deleted. Type a new password."},
+fr:{enter:"Se connecter",note:"Le compte est enregistré sur cet appareil uniquement. N’utilisez pas le mot de passe de votre e-mail.",wrong:"Mot de passe incorrect",nosave:"Ce navigateur n’a pas pu l’enregistrer",again:"Appuyez encore pour supprimer le compte enregistré",gone:"Compte supprimé. Saisissez un nouveau mot de passe."}};
+for(const l in X)Object.assign(T[l],X[l]);
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const users=()=>{try{return JSON.parse(get("dm13users"))||{}}catch(e){return {}}};
+let lang=get("dmaLang"),who="",note="",armed="";
+function render(){
+  const t=T[lang];
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.title=t.name+" v13";
+  document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t[e.dataset.i18n]);
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  $("who").textContent=t.hello+"\u2068"+who+"\u2069";
+  ["err","msg"].forEach(id=>$(id).textContent=note?t[note]:"");
+}
+const say=k=>{note=k;render()};
+function view(user){who=user;$("login").hidden=!!user;$("home").hidden=!user;say("")}
+/* كلمة المرور تُحفظ كبصمة مشفرة وليست كنص */
+async function hash(pass,salt){
+  const enc=new TextEncoder();
+  const k=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode(salt),iterations:150000},k,256);
+  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("");
+}
+const email=()=>$("email").value.trim().toLowerCase();
+$("form").onsubmit=async e=>{
+  e.preventDefault();
+  const m=email(),pass=$("pass").value,all=users();
+  try{
+    if(all[m]){
+      if(await hash(pass,all[m].salt)!==all[m].hash)return say("wrong");
+    }else{
+      const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).join("-");
+      all[m]={salt,hash:await hash(pass,salt)};
+      if(!set("dm13users",JSON.stringify(all)))return say("nosave");
+    }
+    set("dm13session",m);set("dm13email",m);$("pass").value="";view(m);burst();
+  }catch(x){say("nosave")}
+};
+$("forgot").onclick=()=>{
+  const m=email(),all=users();
+  if(!all[m])return $("email").focus();
+  if(armed!==m){armed=m;return say("again")}
+  delete all[m];set("dm13users",JSON.stringify(all));armed="";say("gone");
+};
+$("back").onclick=()=>{set("dm13session","");view("")};
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(URL_GAME);say("copied")}
+  catch(e){prompt(T[lang].copy,URL_GAME)}
+};
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;set("dmaLang",lang);render()});
+
+/* تأثيرات: نرد ونجوم طائرة، وانفجار عند الدخول، وميلان البطاقات */
+const cv=$("fx"),c=cv.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const colors=["#f2c14e","#ff7a59","#5ee0b5","#6cc6ff"];
+let bits=[];
+const make=(x,y,vx,vy,life)=>({x,y,vx,vy,life,r:0,s:4+Math.random()*9,c:colors[Math.random()*4|0]});
+const size=()=>{cv.width=innerWidth;cv.height=innerHeight};
+addEventListener("resize",size);size();
+for(let i=0;i<30;i++)bits.push(make(Math.random()*innerWidth,Math.random()*innerHeight,Math.random()-.5,-.2-Math.random()*.5,Infinity));
+function burst(){if(still)return;for(let i=0;i<70;i++)bits.push(make(innerWidth/2,innerHeight/3,Math.random()*12-6,Math.random()*-10,90))}
+function draw(){
+  c.clearRect(0,0,cv.width,cv.height);
+  bits=bits.filter(p=>p.life-->0);
+  for(const p of bits){
+    p.x+=p.vx;p.y+=p.vy;p.r+=.01;
+    if(p.life!==Infinity)p.vy+=.25;else if(p.y<-20){p.y=cv.height+20;p.x=Math.random()*cv.width}
+    c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=p.life===Infinity?.25:1;c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/2,p.s,p.s);c.restore();
+  }
+  if(!still)requestAnimationFrame(draw);
+}
+draw();
+if(!still&&matchMedia("(hover:hover)").matches)document.querySelectorAll(".card").forEach(el=>{
+  el.onpointermove=e=>{const r=el.getBoundingClientRect();el.style.transform=`perspective(800px) rotateY(${((e.clientX-r.left)/r.width-.5)*5}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*5}deg)`};
+  el.onpointerleave=()=>el.style.transform="";
+  el.onanimationend=()=>el.style.animation="none";
+});
+if(!T[lang])lang="ar";
+$("play").href=URL_GAME;
+$("email").value=get("dm13email")||"";
+view(get("dm13session")||"");
+</script>
+</body>
+</html>
